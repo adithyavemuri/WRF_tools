@@ -26,17 +26,32 @@ proof of wakes. Activation is recorded separately for each domain from the WRF
 attribute or supplied effective namelist; without either it remains unknown.
 For Fitch output, `fleet_power_MW = sum_cells(POWER_W) / 1e6`: POWER already
 contains the sum of turbines in each cell. Do not multiply again by cell area
-or turbine count. Initialization zeros do not establish inactivity. See the
+or turbine count. Nested-domain footprints overlap: do not add domain totals.
+Initialization zeros do not establish inactivity. See the
 [WRF v4.7.1 implementation](https://github.com/wrf-model/WRF/blob/v4.7.1/phys/module_wind_fitch.F)
 and [Fitch et al. (2012)](https://doi.org/10.1175/MWR-D-11-00352.1).
 
 Optional companion farm means carry matching history/layout/configuration
 checksums and remain distinct from general site diagnostics. The maintained
-offshore producer averages unique actual turbine-containing cells with physical
+farm producer averages unique actual turbine-containing cells with physical
 area weights, interpolating columns to common AGL heights first. Farm power is
 unavailable where different farms share cells rather than artificially split.
 Nonzero power demonstrates generation, not an atmospheric impact estimate;
 quantifying that impact needs a matched no-farm experiment and adequate spin-up.
+
+Optional `data_selection` in the supplied case TOML records included/excluded
+inventory counts, numerical-height interpretation, historical-fleet review
+status and curve provenance. It is an audit of declared inputs, not automatic
+certification. Only documented metadata fields enter the report; raw exclusion
+paths and the turbine-type catalogue are not dumped into it. If direct BEM is
+declared, method citations are included, with explicit separation between
+reference-geometry surrogates and manufacturer curves. A low-wind pitch
+schedule is a steady operating assumption, not validated dynamic startup.
+
+WRF_tools remains standalone: no Forge, FASTScale, Atlas or WRF executable is
+needed to analyse existing outputs. The optional farm companion is read from
+files and checked against the current data; it is not silently calculated or
+fabricated when missing.
 
 ## Explicit averaging
 

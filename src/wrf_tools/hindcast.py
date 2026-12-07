@@ -442,8 +442,21 @@ def create_hindcast_report(
             "interpretation": "Small dots show supplied turbine positions, not resolved rotor footprints or proof of a wake. Activation is domain-specific. Nonzero POWER confirms generated power, not a causal wind/TKE change. Quantifying atmospheric impact needs a matching no-farm control and adequate spin-up.",
             "site_context": "General site time series and profiles use the configured analysis point, not a farm average. Farm-footprint averages, when supplied, are labelled separately below.",
         }
+        selection = case_data.get("data_selection", {})
+        report["wind_farms"]["selection"] = {key: selection[key] for key in (
+            "original_position_records", "included_positions", "excluded_positions",
+            "manufacturer_curves", "historical_fleet_verified", "curve_method",
+            "height_convention", "height_assumptions", "scope",
+        ) if key in selection}
         report["scientific_methods"]["references"].update(FARM_REFERENCES)
-        report["scientific_methods"]["definitions"]["wind_farm_power"] = "WRF Fitch POWER is the sum of turbine power within each model grid cell (W). Sum cells once, divide by 1e6 for MW; do not multiply by cell area or turbine count. Zero at initialization does not imply inactivity. Small map markers are locations, not turbine-scale resolved wakes."
+        if str(selection.get("curve_method", "")).startswith("direct-reference-bem"):
+            report["scientific_methods"]["references"].update({
+                "bem_ning2014": {"title":"Ning (2014), A simple solution method for the blade element momentum equations with guaranteed convergence", "url":"https://doi.org/10.1002/we.1636"},
+                "rotor_scaling2021": {"title":"Canet et al. (2021), On the scaling of wind turbine rotors", "url":"https://doi.org/10.5194/wes-6-601-2021"},
+                "low_wind_pitch2022": {"title":"Abbas et al. (2022), A reference open-source controller; section 5.3.2 low-wind pitch scheduling", "url":"https://doi.org/10.5194/wes-7-53-2022"},
+            })
+            report["scientific_methods"]["definitions"]["turbine_curve_scope"] = "Reference-geometry BEM screening surrogates, not OEM curves. Rating/diameter/height remain fixed. Optional bounded power-maximizing pitch at minimum RPM follows the Region 1.5 principle, not dynamic ROSCO tuning or startup simulation. Rated-power regulation is imposed, not independent validation. [bem_ning2014; rotor_scaling2021; low_wind_pitch2022]"
+        report["scientific_methods"]["definitions"]["wind_farm_power"] = "WRF Fitch POWER is the sum of turbine power within each model grid cell (W). Sum cells once, divide by 1e6 for MW; do not multiply by cell area or turbine count. Nested-domain totals overlap and must not be added together. Zero at initialization does not imply inactivity. Small map markers are locations, not turbine-scale resolved wakes."
         if farm_means is not None:
             import shutil
             report["wind_farms"]["farm_averages"] = farm_means

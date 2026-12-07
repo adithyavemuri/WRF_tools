@@ -117,6 +117,13 @@ def _hindcast_report(args: argparse.Namespace) -> int:
                 configuration[label]["data"] = {
                     key: parsed.get(key, {}) for key in ("case", "analysis", "namelist")
                 }
+                configuration[label]["data"]["data_selection"] = {
+                    key: parsed["data_selection"][key] for key in (
+                        "original_position_records", "included_positions", "excluded_positions",
+                        "manufacturer_curves", "historical_fleet_verified", "curve_method",
+                        "height_convention", "height_assumptions", "scope",
+                    ) if key in parsed.get("data_selection", {})
+                }
                 farms = parsed.get("wind_farms", {})
                 if turbine_layout is None and farms.get("enabled") and farms.get("layout_csv"):
                     turbine_layout = Path(farms["layout_csv"]).expanduser()

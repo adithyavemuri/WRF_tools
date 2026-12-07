@@ -1,5 +1,19 @@
 # Audit and verification record
 
+## Pending report update — 7 December 2026
+
+Report metadata now includes optional inventory counts, height conventions
+and declared surrogate-curve scope with method references. Tests cover CLI
+handoff and exclusion of private inventory paths. Layout changes keep farm
+headings with tables and label mixed onshore/offshore maps generically.
+Analysis remains independent of Forge/FASTScale/Atlas. No wind, TKE, power
+or averaging formula was changed in this report update.
+
+The maintained synthetic showcase was rerun for the changed source: 209 of
+212 public functions exercised, three external prerequisites explicit, no
+unaccounted entries or execution failures. The source-hashed ledger is
+execution evidence, not branch coverage or scientific validation.
+
 ## v0.7.0 — 10 November 2026
 
 Optional wind-farm reporting adds small map-only position markers, explicit

@@ -185,6 +185,10 @@ def write_pdf_report(report, path, *, title="WRF Tools case report", figures=())
                     ("Parameterization",lambda s:s["wind_farms"]["activation"]),
                     ("Activation evidence",lambda s:s["wind_farms"]["flag_source"]),
                     ("Saved power",lambda s:s["wind_farms"]["power_status"])]),Spacer(1,.2*cm)])
+            selection=farms.get("selection",{})
+            if selection:
+                story.extend([Paragraph("Inventory selection and scenario assumptions",styles["Heading2"]),
+                    table_for([(key.replace("_"," ").capitalize(),value) for key,value in selection.items() if key!="height_assumptions"])])
             for name,record in domains.items():
                 evidence=record["wind_farms"]
                 if "fleet_power_mw" in evidence:
@@ -198,8 +202,9 @@ def write_pdf_report(report, path, *, title="WRF Tools case report", figures=())
             means=farms.get("farm_averages")
             if means:
                 rows=[(farm,f"{stats['turbines']} turbines | {stats['unique_cells']} unique model cells") for farm,stats in means["farms"].items()]
-                story.extend([Spacer(1,.2*cm),Paragraph("Farm-footprint diagnostics | "+means["domain"].upper(),styles["Heading2"]),table_for(rows),
-                    Paragraph(html.escape(means["scope"]),styles["BodyText"])])
+                story.extend([Spacer(1,.2*cm),KeepTogether([
+                    Paragraph("Farm-footprint diagnostics | "+means["domain"].upper(),styles["Heading2"]),table_for(rows),
+                    Paragraph(html.escape(means["scope"]),styles["BodyText"])])])
                 captions={
                     "windfarm_offshore-map.png":"Final 100 m AGL wind speed and model TKE. Small coloured dots indicate turbine source positions, not resolved wakes.",
                     "windfarm_farm-timeseries.png":"Farm-average time series: area-weighted unique turbine-containing cells (DX DY / MAPFAC_M squared). Columns are interpolated to common AGL heights before averaging. Power cannot be assigned to individual farms sharing a grid cell; those curves are omitted rather than artificially apportioned.",
@@ -208,7 +213,8 @@ def write_pdf_report(report, path, *, title="WRF Tools case report", figures=())
                     figure=Path(figure)
                     if figure.name in captions:
                         image=Image(str(figure)); image._restrictSize(17*cm,13*cm)
-                        story.extend([PageBreak(),Paragraph("Wind farms | "+figure.stem.removeprefix("windfarm_").replace("-"," ").title(),styles["Title"]),image,
+                        label="Turbine map" if figure.name=="windfarm_offshore-map.png" else figure.stem.removeprefix("windfarm_").replace("-"," ").title()
+                        story.extend([PageBreak(),Paragraph("Wind farms | "+label,styles["Title"]),image,
                             Paragraph(captions[figure.name],styles["BodyText"]),Spacer(1,.2*cm),Paragraph(html.escape(means["scope"]),styles["FigureCaption"])])
         for domain,summary in domains.items():
             domain_figures=[Path(item) for item in figures if Path(item).name.startswith(f"{domain}_")]

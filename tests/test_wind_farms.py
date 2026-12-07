@@ -78,7 +78,9 @@ def test_companion_rejects_mixed_runs(tmp_path,field,value):
 def test_cli_autoloads_layout_relative_to_configuration(tmp_path,monkeypatch):
     from wrf_tools.cli import build_parser
     config=tmp_path/"case.toml"
-    config.write_text('[wind_farms]\nenabled=true\nlayout_csv="input/turbines.csv"\n')
+    config.write_text('[wind_farms]\nenabled=true\nlayout_csv="input/turbines.csv"\n'
+        '[data_selection]\nincluded_positions=42\nheight_convention="Scenario assumption"\n'
+        'exclusions="/private/excluded.csv"\n')
     observed={}
     def report(*args,**kwargs):
         observed.update(kwargs)
@@ -88,6 +90,8 @@ def test_cli_autoloads_layout_relative_to_configuration(tmp_path,monkeypatch):
     args.handler(args)
     assert observed["turbine_layout"] == tmp_path/"input/turbines.csv"
     assert "wind_farms" not in observed["configuration"]["case_configuration"]["data"]
+    assert observed["configuration"]["case_configuration"]["data"]["data_selection"] == {
+        "included_positions":42,"height_convention":"Scenario assumption"}
 
 
 def test_beginner_example_exposes_optional_inputs_without_changing_defaults(tmp_path,monkeypatch):
@@ -133,11 +137,18 @@ def test_full_report_contains_farm_section_and_companion_images(tmp_path,monkeyp
         fig,ax=plt.subplots(); ax.plot([0,1],[0,1]); fig.savefig(tmp_path/name); plt.close(fig)
     monkeypatch.setattr("wrf_tools.hindcast.add_cached_features",lambda ax:False)
     paths=create_hindcast_report(tmp_path,tmp_path/"report",domain="d02",diagnostic_groups="none",
-        configuration={"case_manifest":{"data":{"effective_namelist":{"physics":{"windfarm_opt":[0,1]}}}}},
+        configuration={"case_manifest":{"data":{"effective_namelist":{"physics":{"windfarm_opt":[0,1]}}}},
+            "case_configuration":{"data":{"data_selection":{"included_positions":1,
+                "height_convention":"Scenario assumption only; source datum retained.",
+                "curve_method":"direct-reference-bem",
+                "unrelated_field":"excluded from selection summary"}}}},
         turbine_layout=layout,farm_diagnostics=companion)
     summary=json.loads(paths["summary"].read_text())
     assert summary["domains"]["d02"]["wind_farms"]["fleet_power_mw"] == [4.,4.]
     assert summary["wind_farms"]["farm_averages"]["domain"] == "d02"
+    assert summary["wind_farms"]["selection"] == {"included_positions":1,
+        "height_convention":"Scenario assumption only; source datum retained.","curve_method":"direct-reference-bem"}
+    assert summary["scientific_methods"]["references"]["low_wind_pitch2022"]["url"].endswith("wes-7-53-2022")
     assert "/private/" not in paths["html"].read_text()
     for name in ("offshore-map.png","farm-timeseries.png","farm-profiles.png"):
         assert (paths["html"].parent/("windfarm_"+name)).is_file()

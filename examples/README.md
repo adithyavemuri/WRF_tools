@@ -73,6 +73,15 @@ invented from the configured analysis point. Use the main `wrf-tools
 hindcast-report` CLI with `--case-manifest` for effective-namelist WFP status
 when it is absent from WRF attributes; see [report inputs](../README.md#hindcast-report).
 
+With `--configuration case.toml`, the CLI also accepts an optional
+`[data_selection]` table containing `original_position_records`,
+`included_positions`, `excluded_positions`, `manufacturer_curves`,
+`historical_fleet_verified`, `curve_method`, `height_convention`,
+`height_assumptions` and `scope`. These declared assumptions appear in the
+report; they do not prove that the inventory or curves are correct.
+This input format is usable independently of Forge. Neither Forge, FASTScale
+nor Atlas is required to produce a report from your own WRF outputs.
+
 ## 2. Discover what your WRF run contains
 
 Different physics configurations write different variables. Ask the example

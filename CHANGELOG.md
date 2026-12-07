@@ -1,5 +1,16 @@
 # Release notes
 
+## Unreleased
+
+- Include optional inventory selection counts, explicit height-reference
+  assumptions and surrogate-curve scope in wind-farm reports. The CLI passes
+  only the documented metadata fields, not private inventory paths.
+- Add BEM/scaling/low-wind-method references where that curve method is
+  declared; warn against adding overlapping nested-domain power totals.
+- Label the farm companion map generically for onshore/offshore use and keep
+  footprint headings with their tables. Ordinary reports need no farm inputs
+  or Forge/FASTScale/Atlas installation.
+
 ## 0.7.0 — 2026-11-10
 
 - Add small turbine-position markers to all hindcast geographic panels, with

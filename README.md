@@ -2,6 +2,9 @@
 
 Current release: **v0.7.0** (beta).
 
+Pending report improvements are listed under **Unreleased** in the change log;
+the release number above does not imply a new GitHub release has been created.
+
 See the [release notes](CHANGELOG.md) for new workflows, calculation corrections,
 compatibility notes and verification limits.
 
