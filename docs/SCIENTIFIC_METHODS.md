@@ -24,12 +24,19 @@ verify its implementation. They do not validate the input meteorology.
 Small map dots represent supplied turbine coordinates, not resolved rotors or
 proof of wakes. Activation is recorded separately for each domain from the WRF
 attribute or supplied effective namelist; without either it remains unknown.
-For Fitch output, `fleet_power_MW = sum_cells(POWER_W) / 1e6`: POWER already
+For Fitch and MAV output, `fleet_power_MW = sum_cells(POWER_W) / 1e6`: POWER already
 contains the sum of turbines in each cell. Do not multiply again by cell area
 or turbine count. Nested-domain footprints overlap: do not add domain totals.
 Initialization zeros do not establish inactivity. See the
 [WRF v4.7.1 implementation](https://github.com/wrf-model/WRF/blob/v4.7.1/phys/module_wind_fitch.F)
 and [Fitch et al. (2012)](https://doi.org/10.1175/MWR-D-11-00352.1).
+
+Option 2 is labelled MAV and cites [Ma et al. (2022)](https://doi.org/10.1002/we.2758)
+and the [Jensen WFP paper](https://doi.org/10.5194/wes-7-2407-2022). Plotting does
+not alter a model's power definition or verify its numerical implementation.
+Native SGS `TKE` is used directly; MYNN `QKE` is divided by two. When multiple
+TKE fields coexist, select the intended source explicitly rather than mixing
+them. Domain labels and turbine overlays do not require Fitch specifically.
 
 Optional companion farm means carry matching history/layout/configuration
 checksums and remain distinct from general site diagnostics. The maintained

@@ -448,7 +448,9 @@ def create_hindcast_report(
             "manufacturer_curves", "historical_fleet_verified", "curve_method",
             "height_convention", "height_assumptions", "scope",
         ) if key in selection}
-        report["scientific_methods"]["references"].update(FARM_REFERENCES)
+        mav_active = any(s["wind_farms"]["windfarm_opt"] == 2 for s in summaries.values())
+        report["scientific_methods"]["references"].update({key: value for key, value in FARM_REFERENCES.items()
+            if mav_active or key not in {"mav2022", "jensen2022"}})
         if str(selection.get("curve_method", "")).startswith("direct-reference-bem"):
             report["scientific_methods"]["references"].update({
                 "bem_ning2014": {"title":"Ning (2014), A simple solution method for the blade element momentum equations with guaranteed convergence", "url":"https://doi.org/10.1002/we.1636"},
@@ -456,7 +458,8 @@ def create_hindcast_report(
                 "low_wind_pitch2022": {"title":"Abbas et al. (2022), A reference open-source controller; section 5.3.2 low-wind pitch scheduling", "url":"https://doi.org/10.5194/wes-7-53-2022"},
             })
             report["scientific_methods"]["definitions"]["turbine_curve_scope"] = "Reference-geometry BEM screening surrogates, not OEM curves. Rating/diameter/height remain fixed. Optional bounded power-maximizing pitch at minimum RPM follows the Region 1.5 principle, not dynamic ROSCO tuning or startup simulation. Rated-power regulation is imposed, not independent validation. [bem_ning2014; rotor_scaling2021; low_wind_pitch2022]"
-        report["scientific_methods"]["definitions"]["wind_farm_power"] = "WRF Fitch POWER is the sum of turbine power within each model grid cell (W). Sum cells once, divide by 1e6 for MW; do not multiply by cell area or turbine count. Nested-domain totals overlap and must not be added together. Zero at initialization does not imply inactivity. Small map markers are locations, not turbine-scale resolved wakes."
+        power_models = "Fitch/MAV" if mav_active else "Fitch"
+        report["scientific_methods"]["definitions"]["wind_farm_power"] = f"WRF {power_models} POWER is the sum of turbine power within each model grid cell (W). Sum cells once, divide by 1e6 for MW; do not multiply by cell area or turbine count. Nested-domain totals overlap and must not be added together. Zero at initialization does not imply inactivity. Small map markers are locations, not turbine-scale resolved wakes."
         if farm_means is not None:
             import shutil
             report["wind_farms"]["farm_averages"] = farm_means

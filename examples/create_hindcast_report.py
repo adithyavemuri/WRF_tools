@@ -45,6 +45,9 @@ PRIMARY_DOMAIN = "d01"
 # "all" connects the six diagnostic groups. Use "none" for the compact core,
 # or e.g. "thermodynamics,flow_structure" for stability + Q criterion.
 DIAGNOSTIC_GROUPS = "all"
+# Auto selects the available model TKE source. For native SMS/VKI choose
+# "TKE" explicitly; MYNN uses QKE/2. This does not alter the WRF simulation.
+TKE_VARIABLE: str | None = None
 DIAGNOSTIC_OPTIONS = {
     "flow_heights_metres": [200, 400, 600, 800, 1000],  # Equally spaced MSL.
     "rotor_bottom_metres": 40,
@@ -82,6 +85,8 @@ def parse_arguments() -> argparse.Namespace:
                         help=f"domain used for the custom map (default: {PRIMARY_DOMAIN})")
     parser.add_argument("--diagnostics",default=DIAGNOSTIC_GROUPS,
                         help="all, none, or comma-separated group names; see docs/CONNECTED_WORKFLOWS.md")
+    parser.add_argument("--tke-variable", default=TKE_VARIABLE,
+                        help="optional QKE, TKE_PBL or TKE source; default auto; native SMS/VKI uses TKE")
     parser.add_argument("--latitude", type=float, default=TARGET_LATITUDE)
     parser.add_argument("--longitude", type=float, default=TARGET_LONGITUDE)
     parser.add_argument("--turbine-layout", type=Path, default=TURBINE_LAYOUT,
@@ -209,6 +214,7 @@ def main() -> int:
         latitude=arguments.latitude, longitude=arguments.longitude,
         diagnostic_groups=arguments.diagnostics, diagnostic_options=DIAGNOSTIC_OPTIONS,
         turbine_layout=arguments.turbine_layout, farm_diagnostics=arguments.farm_diagnostics,
+        tke_variable=arguments.tke_variable,
     )
 
     print("\nFinished. Open these files:")

@@ -73,6 +73,30 @@ invented from the configured analysis point. Use the main `wrf-tools
 hindcast-report` CLI with `--case-manifest` for effective-namelist WFP status
 when it is absent from WRF attributes; see [report inputs](../README.md#hindcast-report).
 
+The same options work for Fitch and MAV: option 1 is labelled Fitch and option
+2 MAV, without changing ordinary reporting. For native SMS/VKI, explicitly
+select model `TKE` rather than MYNN's `QKE/2`:
+
+```bash
+python examples/create_hindcast_report.py /path/to/native/run \
+  --output example_results/native-report --domain d02 --tke-variable TKE \
+  --turbine-layout /path/to/turbines.csv
+```
+
+The example's new option defaults to auto, so older calls remain valid. If
+activation is absent from WRF attributes, use the main CLI instead:
+
+```bash
+wrf-tools hindcast-report /path/to/native/run reports/native \
+  --domain d02 --tke-variable TKE --turbine-layout /path/to/turbines.csv \
+  --case-manifest /path/to/case-manifest.json
+```
+
+Use the manifest from that actual run, with its
+`effective_namelist.physics.windfarm_opt` domain columns. Positions alone do
+not establish activation or a wake impact. These commands create reports;
+they do not start WRF, generate turbine curves or require Forge.
+
 With `--configuration case.toml`, the CLI also accepts an optional
 `[data_selection]` table containing `original_position_records`,
 `included_positions`, `excluded_positions`, `manufacturer_curves`,

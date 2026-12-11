@@ -197,7 +197,10 @@ def write_pdf_report(report, path, *, title="WRF Tools case report", figures=())
                     story.extend([Paragraph(f"{name.upper()} | total generated power",styles["Heading2"]),table_for([
                         (record["timestamps"][i].replace("T"," ").replace("_"," ")+" UTC",f"{powers[i]:,.2f} MW | {evidence['powered_cells'][i]} powered cells")
                         for i in indices])])
-            story.extend([Spacer(1,.2*cm),Paragraph("First, peak-power and final saved samples are shown (duplicates omitted); complete series are in JSON. POWER is summed once over cells, not multiplied by area or turbine count. Initialization values can be zero. [fitch2012; wrf_fitch]",styles["FigureCaption"]),
+            power_references = "fitch2012; wrf_fitch"
+            if any(record["wind_farms"].get("windfarm_opt") == 2 for record in domains.values()):
+                power_references += "; mav2022"
+            story.extend([Spacer(1,.2*cm),Paragraph("First, peak-power and final saved samples are shown (duplicates omitted); complete series are in JSON. POWER is summed once over cells, not multiplied by area or turbine count. Initialization values can be zero. ["+power_references+"]",styles["FigureCaption"]),
                 Paragraph(html.escape(farms["site_context"]),styles["Callout"])])
             means=farms.get("farm_averages")
             if means:

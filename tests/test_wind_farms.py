@@ -59,6 +59,17 @@ def test_power_is_cell_sum_not_area_or_turbine_weighted():
         wind_farm_evidence(ds)
 
 
+def test_mav_activation_reuses_cell_power_without_claiming_wake_validation():
+    from wrf_tools.wind_farms import REFERENCES
+    ds=xr.Dataset({"POWER":(("Time","south_north","west_east"),
+        [[[1e6,2e6]]],{"units":"W"})},attrs={"WINDFARM_OPT":2})
+    result=wind_farm_evidence(ds)
+    assert result["activation"] == "MAV active"
+    assert result["fleet_power_mw"] == [3.]
+    assert result["flag_source"] == "WRF attribute"
+    assert REFERENCES["mav2022"]["url"] == "https://doi.org/10.1002/we.2758"
+
+
 @pytest.mark.parametrize("field,value",[("domain","d01"),("times_utc",[]),("input_sha256",{}),
     ("layout_sha256","wrong"),("configuration_sha256","wrong")])
 def test_companion_rejects_mixed_runs(tmp_path,field,value):
@@ -103,11 +114,13 @@ def test_beginner_example_exposes_optional_inputs_without_changing_defaults(tmp_
     monkeypatch.setattr("sys.argv",[str(source),str(tmp_path)])
     args=module.parse_arguments()
     assert args.turbine_layout is None and args.farm_diagnostics is None
+    assert args.tke_variable is None
     monkeypatch.setattr("sys.argv",[str(source),str(tmp_path),"--turbine-layout","turbines.csv",
-                                  "--farm-diagnostics","farm-diagnostics.json"])
+                                  "--farm-diagnostics","farm-diagnostics.json","--tke-variable","TKE"])
     args=module.parse_arguments()
     assert args.turbine_layout == Path("turbines.csv")
     assert args.farm_diagnostics == Path("farm-diagnostics.json")
+    assert args.tke_variable == "TKE"
 
 
 def test_full_report_contains_farm_section_and_companion_images(tmp_path,monkeypatch):

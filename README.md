@@ -35,6 +35,22 @@ locations, or machine paths.
 > Status: beta. Users should independently validate diagnostics against the
 > conventions of their WRF configuration before publication or operational use.
 
+### Compatibility of new options
+
+New reporting features are additive: existing Python imports, positional
+arguments, CLI commands and default options remain supported. For example,
+`create_hindcast_report(run_directory, output_directory)` and
+`wrf-tools hindcast-report RUN_DIRECTORY OUTPUT_DIRECTORY` still report all
+available domains, using d01 as the analysis domain. Neither requires turbine
+files, Forge, FASTScale or Atlas. Wind-farm inputs and explicit TKE selection
+remain optional; Fitch power accounting is unchanged when MAV support is used
+elsewhere. Existing JSON fields and the summary/HTML/PDF output names are retained.
+
+Compatibility regressions exercise ordinary, Fitch and MAV reports, legacy
+report dictionaries and CLI calls. This is not a promise of byte-identical PDFs
+or support for every historical script. Earlier numerical corrections and their
+scope remain documented in the [release notes](CHANGELOG.md).
+
 ## Flagship: WRF-LES to TurbSim/OpenFAST
 
 WRF Tools bridges atmospheric LES output and wind-turbine aeroelastic
@@ -288,9 +304,26 @@ All geographic panels then show small turbine dots; site/profile axes do not.
 The report distinguishes per-domain activation from turbine locations: use a
 case manifest containing `effective_namelist.physics.windfarm_opt` when WRF
 does not write the `WINDFARM_OPT` attribute. Context dots on an inactive outer
-domain do not imply that Fitch ran there. Model-written `POWER` is summed once
+domain do not imply that a wind-farm model ran there. Option 1 is labelled
+Fitch and option 2 MAV, with their scientific references included. MAV uses
+the same plots and cell-sum accounting; the option flag alone does not prove
+a paper-corrected kernel version. Model-written `POWER` is summed once
 over cells and reported in MW. Nonzero power demonstrates generation, not a
 causal wake effect; that comparison needs a matched no-farm run and spin-up.
+
+For native SMS/VKI output, explicitly add `--tke-variable TKE`; MYNN normally
+uses the default automatic selection (`QKE/2`). Example:
+
+```bash
+wrf-tools hindcast-report /data/wrf/native-run reports/native \
+  --domain d02 --tke-variable TKE --turbine-layout turbines.csv \
+  --case-manifest case-manifest.json
+```
+
+Use the actual run's manifest when WRF lacks the activation attribute. Existing
+commands without any farm/TKE options remain unchanged. The editable
+[beginner example](examples/create_hindcast_report.py) also accepts the new
+optional `--tke-variable` switch; see its [walkthrough](examples/README.md#optional-wind-farm-overlays).
 
 Optional `--farm-diagnostics /data/report/offshore-farms/farm-diagnostics.json`
 embeds companion farm-average maps, time series and profiles in the **same**

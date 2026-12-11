@@ -14,6 +14,10 @@ REFERENCES = {
                   "url": "https://doi.org/10.1175/MWR-D-11-00352.1"},
     "wrf_fitch": {"title": "WRF v4.7.1 Fitch implementation (POWER is summed turbine power per grid cell)",
                   "url": "https://github.com/wrf-model/WRF/blob/v4.7.1/phys/module_wind_fitch.F"},
+    "mav2022": {"title": "Ma et al. (2022), Comparison of individual versus ensemble wind farm parameterizations inclusive of sub-grid wakes for the WRF model",
+                "url": "https://doi.org/10.1002/we.2758"},
+    "jensen2022": {"title": "Ma et al. (2022), The Jensen wind farm parameterization",
+                   "url": "https://doi.org/10.5194/wes-7-2407-2022"},
 }
 
 
@@ -69,7 +73,9 @@ def _wind_farm_evidence(dataset, *, flag=None):
     flag = native if native is not None else flag
     flag = int(flag) if flag is not None else None
     status = "Fitch active" if flag == 1 else ("WFP off; locations are context only" if flag == 0 else "Activation not established")
-    if flag is not None and flag not in (0, 1):
+    if flag == 2:
+        status = "MAV active"
+    elif flag is not None and flag not in (0, 1):
         status = f"Wind-farm option {flag} (not identified as Fitch)"
     result = dict(windfarm_opt=flag, activation=status,
                   flag_source="WRF attribute" if native is not None else ("effective namelist" if flag is not None else "not supplied"),

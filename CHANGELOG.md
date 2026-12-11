@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Recognize MAV activation without changing report function signatures, CLI
+  defaults, output filenames or Fitch power calculations. Keep MAV's PDF power
+  citation conditional on MAV activation. Add compatibility regressions for
+  older Python/CLI report calls, ordinary runs, Fitch and multi-domain output.
+- Add optional `--tke-variable` selection to the beginner report example;
+  default auto-selection and existing example commands remain unchanged.
 - Include optional inventory selection counts, explicit height-reference
   assumptions and surrogate-curve scope in wind-farm reports. The CLI passes
   only the documented metadata fields, not private inventory paths.
